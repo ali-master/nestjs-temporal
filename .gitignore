@@ -1,0 +1,32 @@
+# dependencies
+/node_modules
+
+# IDE
+/.idea
+/.awcache
+/.vscode
+
+# misc
+npm-debug.log
+.DS_Store
+
+# tests
+/test
+/coverage
+/.nyc_output
+tests/.tmp/
+
+# dist
+dist
+# packed tarballs
+*.tgz
+
+# Claude Code
+.claude/worktrees/
+
+venv/
+.env
+.env.*
+!.env.example
+
+/sample/graphql/node_modules/
