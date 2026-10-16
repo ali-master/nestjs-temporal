@@ -1,0 +1,15 @@
+export { Client, Connection } from '@temporalio/client';
+export { TemporalModule } from './temporal.module';
+export {
+  getTemporalClientToken,
+  getTemporalConnectionToken,
+  InjectTemporalClient,
+  InjectTemporalConnection,
+} from './decorators/inject';
+export type {
+  TemporalOptions,
+  AsyncOptions,
+  OptionsFactory,
+  Resource,
+} from './interfaces/options';
+export { TemporalWorkflow, provideWorkflow } from './workflow.provider';
