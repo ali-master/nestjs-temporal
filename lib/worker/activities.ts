@@ -1,0 +1,95 @@
+import {Injectable, Scope, SetMetadata} from '@nestjs/common';
+import {DiscoveryService, MetadataScanner} from '@nestjs/core';
+import {nonempty} from '../utils/options';
+
+const group = Symbol('Temporal activities'),
+  method = Symbol('Temporal activity');
+
+/** Both selectors must match when supplied. Without selectors only the default worker matches. */
+export interface ActivityScope {
+  taskQueue?: string;
+  worker?: string;
+}
+
+/** Mark a singleton provider for activity discovery. Also register it with Nest. */
+export function Activities(scope: ActivityScope = {}): ClassDecorator {
+  if (scope.taskQueue !== undefined)
+    nonempty(scope.taskQueue, 'activity queue');
+  if (scope.worker !== undefined) nonempty(scope.worker, 'activity worker');
+  return SetMetadata(group, scope);
+}
+
+/** Expose this method using a stable wire name or its method name. */
+export function Activity(name?: string): MethodDecorator {
+  return SetMetadata(
+    method,
+    name === undefined ? true : nonempty(name, 'activity name'),
+  );
+}
+
+@Injectable()
+export class ActivityExplorer {
+  constructor(
+    private readonly discovery: DiscoveryService,
+    private readonly scanner: MetadataScanner,
+  ) {
+  }
+  
+  collect(worker: string, queue: string, plain?: object) {
+    const map: Record<string, Function> = Object.create(null);
+    
+    function add(name: string, fn: Function) {
+      nonempty(name, 'activity name');
+      if (typeof fn !== 'function')
+        throw new Error('Expected activity function on ' + queue);
+      if (Object.hasOwn(map, name))
+        throw new Error(
+          'Duplicate activity ' +
+          name +
+          ' on worker ' +
+          worker +
+          ' (queue ' +
+          queue +
+          ')',
+        );
+      map[name] = fn;
+    }
+    
+    for (const [name, fn] of Object.entries(plain ?? {})) add(name, fn);
+    const seen = new Set<object>();
+    for (const provider of this.discovery.getProviders()) {
+      const instance = provider.instance;
+      if (provider.isAlias || seen.has(instance)) continue;
+      const type = instance?.constructor;
+      const scope: ActivityScope | undefined =
+        (typeof type === 'function' && Reflect.getMetadata(group, type)) ||
+        (provider.metatype && Reflect.getMetadata(group, provider.metatype));
+      if (!scope) continue;
+      if (
+        (scope.worker && scope.worker !== worker) ||
+        (scope.taskQueue && scope.taskQueue !== queue) ||
+        (!scope.taskQueue && !scope.worker && worker !== 'default')
+      )
+        continue;
+      if (
+        provider.scope === Scope.TRANSIENT ||
+        provider.scope === Scope.REQUEST ||
+        !provider.isDependencyTreeStatic() ||
+        !instance
+      )
+        throw new Error(
+          'Temporal activities require singleton providers: ' + provider.name,
+        );
+      seen.add(instance);
+      for (const key of this.scanner.getAllMethodNames(
+        Object.getPrototypeOf(instance),
+      )) {
+        const fn = instance[key];
+        if (typeof fn !== 'function') continue;
+        const name = Reflect.getMetadata(method, fn);
+        if (name) add(name === true ? key : name, fn.bind(instance));
+      }
+    }
+    return map;
+  }
+}
