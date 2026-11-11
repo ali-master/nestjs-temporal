@@ -1,0 +1,83 @@
+name: usex-temporal-full
+x-db: &db
+  POSTGRES_USER: temporal
+  POSTGRES_PWD: local-demo
+  POSTGRES_SEEDS: db
+  DB_PORT: "5432"
+  DB: postgres12
+services:
+  db:
+    image: postgres:16.11-alpine
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: local-demo
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "temporal", "-d", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  schema:
+    image: temporalio/admin-tools:1.33.0
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *db
+      SQL_PASSWORD: local-demo
+    volumes: ["./scripts/schema.sh:/schema.sh:ro"]
+    entrypoint: ["/bin/sh", "/schema.sh"]
+  temporal:
+    image: temporalio/server:1.33.0
+    depends_on:
+      schema: {condition: service_completed_successfully}
+    environment:
+      <<: *db
+      PROMETHEUS_ENDPOINT: "0.0.0.0:8000"
+      BIND_ON_IP: 0.0.0.0
+      DYNAMIC_CONFIG_FILE_PATH: /etc/temporal/local.yaml
+    volumes: ["./scripts/dynamic.yaml:/etc/temporal/local.yaml:ro"]
+    ports: ["127.0.0.1:${FULL_PORT:-7233}:7233"]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "7233"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  admin:
+    init: true
+    image: temporalio/admin-tools:1.33.0
+    depends_on:
+      temporal: {condition: service_healthy}
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    volumes: ["./scripts/init.sh:/init.sh:ro"]
+    entrypoint: ["/bin/sh", "/init.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -e /tmp/initialized && temporal operator cluster health && temporal operator namespace describe -n second"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+  ui:
+    image: temporalio/ui:2.61.0
+    depends_on:
+      admin: {condition: service_healthy}
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    ports: ["127.0.0.1:${FULL_UI:-8233}:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  prometheus:
+    image: prom/prometheus:v3.5.1
+    volumes: ["./scripts/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:${FULL_METRICS:-19090}:9090"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 'http://127.0.0.1:9090/api/v1/query?query=up' | grep -q '\"1\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 35
+volumes:
+  pg:
