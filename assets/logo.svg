@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 160 160" role="img" aria-label="Fold · NestJS Temporal">
+<title>Fold · NestJS Temporal</title>
+<defs>
+  <linearGradient id="tail" x1="30" y1="144" x2="53" y2="49" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#009aff"/><stop offset=".54" stop-color="#0957ed"/><stop offset=".89" stop-color="#142ec0"/><stop offset="1" stop-color="#10259c"/>
+  </linearGradient>
+  <linearGradient id="head" x1="128" y1="15" x2="113" y2="104" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#68dbff"/><stop offset=".4" stop-color="#1daaff"/><stop offset=".82" stop-color="#114ad4"/><stop offset="1" stop-color="#0c269e"/>
+  </linearGradient>
+  <linearGradient id="face" x1="115" y1="141" x2="50" y2="19" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#133ae0"/><stop offset=".39" stop-color="#1266ff"/><stop offset=".7" stop-color="#1598ff"/><stop offset="1" stop-color="#5ccfff"/>
+  </linearGradient>
+  <linearGradient id="lip" x1="50" y1="15" x2="77" y2="99" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#dcfcff" stop-opacity=".85"/><stop offset=".32" stop-color="#b6ffff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<path fill="url(#tail)" d="M16 49C16 26 30 16 46 16L54 25V106C54 127 39 143 19 144Q16 144 16 141Z"/>
+<path fill="url(#head)" d="M144 111C144 134 130 144 114 144L106 135V54C106 33 121 17 141 16Q144 16 144 19Z"/>
+<path fill="url(#face)" d="M16 69V48C16 28 28 16 46 16C60 16 69 22 77 36L110 93C119 108 135 111 144 91V112C144 132 132 144 114 144C100 144 91 138 83 124L50 67C41 52 25 49 16 69Z"/>
+<path fill="url(#lip)" d="M16 53V48C16 28 28 16 46 16C60 16 69 22 77 36L110 93C119 108 135 111 144 91C136 112 119 110 109 94L75.5 37C68 24 59 18 46 18C28 18 16 30 16 53Z"/>
+</svg>
