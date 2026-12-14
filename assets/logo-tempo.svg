@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 160 160" role="img" aria-label="Tempo · NestJS Temporal">
+<title>Tempo · NestJS Temporal</title>
+<defs>
+  <linearGradient id="beam" x1="12" y1="33" x2="138" y2="46" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#77ceff"/><stop offset=".58" stop-color="#2895ff"/><stop offset="1" stop-color="#2264ed"/>
+  </linearGradient>
+  <linearGradient id="post" x1="87" y1="39" x2="66" y2="145" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#1735be"/><stop offset=".62" stop-color="#1763fa"/><stop offset="1" stop-color="#47b4ff"/>
+  </linearGradient>
+</defs>
+<path fill="url(#post)" d="M69 43H108L88 122Q83 143 61 143H45Z"/>
+<path fill="url(#beam)" d="M12 54L16 39Q22 18 44 18H148L144 33Q138 54 116 54Z"/>
+<path fill="#328ffe" d="M23 66H51L42 101H14Z"/>
+<path fill="#2c6af2" d="M115 66H143L134 101H106Z"/>
+</svg>

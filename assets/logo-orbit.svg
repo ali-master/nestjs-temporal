@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 160 160" role="img" aria-label="Orbit · NestJS Temporal">
+<title>Orbit · NestJS Temporal</title>
+<defs>
+  <linearGradient id="wave" x1="30" y1="85" x2="107" y2="44" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#1234b8"/><stop offset=".68" stop-color="#1580f7"/><stop offset="1" stop-color="#50c5ff"/>
+  </linearGradient>
+</defs>
+<g fill="url(#wave)">
+  <path id="arc" d="M36 116C8 88 8 52 33 30C52 13 83 11 109 24C72 21 47 40 47 67C47 85 60 101 79 103L63 119Q51 131 36 116Z"/>
+  <use href="#arc" transform="rotate(180 80 80)"/>
+</g>
+<circle cx="80" cy="80" r="13" fill="#2479f1"/>
+</svg>
