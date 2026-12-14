@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 160 160" role="img" aria-label="Liquid Glass · NestJS Temporal">
+<title>Liquid Glass · NestJS Temporal</title>
+<defs>
+  <linearGradient id="deep" x2=".28" y2="1">
+    <stop stop-color="#0f2343"/><stop offset=".48" stop-color="#071831"/><stop offset="1" stop-color="#0b46b6"/>
+  </linearGradient>
+  <radialGradient id="pool" cx=".26" cy="1.08" r=".8">
+    <stop stop-color="#98fbff"/><stop offset=".19" stop-color="#0caeff"/><stop offset=".58" stop-color="#0362ff" stop-opacity=".45"/><stop offset="1" stop-color="#00174c" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rim" x1=".2" y1="0" x2=".8" y2="1">
+    <stop stop-color="#fff"/><stop offset=".16" stop-color="#7edfff"/><stop offset=".45" stop-color="#d8f6ff" stop-opacity=".24"/><stop offset=".65" stop-color="#fff"/><stop offset=".9" stop-color="#51b6fe"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <linearGradient id="glass" x1=".55" y1="0" x2=".43" y2="1">
+    <stop stop-color="#e0faff" stop-opacity=".87"/><stop offset=".08" stop-color="#6fcbff" stop-opacity=".49"/><stop offset=".39" stop-color="#298bff" stop-opacity=".26"/><stop offset=".64" stop-color="#cffaff" stop-opacity=".41"/><stop offset=".85" stop-color="#50acff" stop-opacity=".66"/><stop offset="1" stop-color="#dffaff"/>
+  </linearGradient>
+  <linearGradient id="shine" x2=".23" y2="1"><stop stop-color="white"/><stop offset=".44" stop-color="#7bdcff" stop-opacity=".12"/><stop offset="1" stop-color="white" stop-opacity=".55"/></linearGradient>
+  <path id="plate" d="M80 5C116 5 129 6 142 18S155 44 155 80S154 129 142 142S116 155 80 155S31 154 18 142S5 116 5 80S6 31 18 18S44 5 80 5Z"/>
+  <path id="layer" d="M31 68Q22 63 31 57L68 35Q80 28 92 35L129 57Q138 63 129 68L92 90Q80 97 68 90Z"/>
+  <filter id="frost" x="-.4" y="-.4" width="1.8" height="1.8"><feGaussianBlur stdDeviation="3.1"/></filter>
+  <radialGradient id="refract" cx=".86" cy=".25" r=".61">
+    <stop stop-color="#b6a9ff" stop-opacity=".5"/><stop offset=".47" stop-color="#2549c3" stop-opacity=".38"/><stop offset="1" stop-color="#002468" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<use href="#plate" fill="url(#deep)"/>
+<use href="#plate" fill="url(#pool)" stroke="#97caff" stroke-opacity=".45" stroke-width="1.2"/>
+<use href="#plate" fill="url(#refract)"/>
+<g transform="translate(0 37)">
+  <use href="#layer" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.6"/>
+  <use href="#layer" transform="translate(0 -3)" fill="none" stroke="#90e5ff" stroke-width="3" opacity=".8" filter="url(#frost)"/>
+  <path d="M31 68L68 90Q80 97 92 90L129 68" stroke="#fff" fill="none" stroke-width="1.2"/>
+</g>
+<g transform="translate(0 18.5)">
+  <use href="#layer" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.6"/>
+  <use href="#layer" fill="none" stroke="#abdfff" stroke-width="3" opacity=".76" filter="url(#frost)"/>
+</g>
+<use href="#layer" fill="#93ccff" opacity=".24" filter="url(#frost)"/>
+<use href="#layer" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.6"/>
+<path d="M30 61L68 38Q80 31 92 38L129 60Q107 50 82 62Q58 75 30 65Z" fill="url(#shine)" opacity=".6"/>
+<path d="M33 57L68 36Q80 29 92 36L110 47M48 77L68 89Q80 96 92 89L104 82" stroke="#fff" fill="none" stroke-linecap="round" stroke-width="1.2"/>
+<path d="M14 30Q21 9 52 8M111 152Q146 151 151 122" fill="none" stroke="url(#rim)" stroke-linecap="round" opacity=".8"/>
+</svg>
