@@ -53,45 +53,66 @@ export class TemporalObservability {
     const logger =
       options.logger === true ? new Logger('Temporal') : options.logger;
     this.client = { plugins };
-    this.worker = {
-      plugins,
-      interceptors: {
-        activity: [
-          (ctx) => ({
-            inbound: {
-              execute: async (input, next) => {
-                const { activityType: activity, attempt } = ctx.info;
-                const end = options.metrics
-                  ? this.duration.startTimer({ activity })
-                  : undefined;
-                let result = 'failure';
+    const activity: NonNullable<WorkerOptions['interceptors']>['activity'] = [
+      (ctx) => ({
+        inbound: {
+          execute: async (input, next) => {
+            const { activityType: activity, attempt } = ctx.info;
+            const end = options.metrics
+              ? this.duration.startTimer({ activity })
+              : undefined;
+            let result = 'failure';
+            try {
+              const value = await next(input);
+              result = 'success';
+              return value;
+            } finally {
+              end?.();
+              if (options.metrics)
+                this.attempts.inc({
+                  activity,
+                  result,
+                  retry: String(attempt > 1),
+                });
+              if (logger) {
                 try {
-                  const value = await next(input);
-                  result = 'success';
-                  return value;
-                } finally {
-                  end?.();
-                  if (options.metrics)
-                    this.attempts.inc({
-                      activity,
-                      result,
-                      retry: String(attempt > 1),
-                    });
-                  if (logger)
-                    logger.log({
-                      activity,
-                      attempt,
-                      result,
-                      correlationId: this.correlationId,
-                      traceId: trace.getActiveSpan()?.spanContext().traceId,
-                    });
+                  logger.log({
+                    activity,
+                    attempt,
+                    result,
+                    correlationId: this.correlationId,
+                    traceId: trace.getActiveSpan()?.spanContext().traceId,
+                  });
+                } catch {
+                  Logger.error('Activity logger failed', 'Temporal');
                 }
+              }
+            }
+          },
+        },
+      }),
+    ];
+    // The SDK appends its tracing interceptor. Install logging inside its active span.
+    this.worker = options.tracing
+      ? {
+          plugins: [
+            ...plugins,
+            {
+              name: 'NestTemporalActivityObserver',
+              configureWorker(config) {
+                const interceptors = config.interceptors;
+                return {
+                  ...config,
+                  interceptors: {
+                    ...interceptors,
+                    activity: [...(interceptors?.activity ?? []), ...activity],
+                  },
+                };
               },
             },
-          }),
-        ],
-      },
-    };
+          ],
+        }
+      : { plugins, interceptors: { activity } };
   }
 }
 @Module({})
