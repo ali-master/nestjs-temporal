@@ -10,7 +10,13 @@ import { providers, registration } from '../utils/options';
 import { ActivityExplorer } from './activities';
 import { TemporalWorker, type TemporalWorkerOptions } from './worker';
 
-export { Activities, Activity, type ActivityScope } from './activities';
+export {
+  Activities,
+  Activity,
+  activityPolicies,
+  type ActivityPolicy,
+  type ActivityScope,
+} from './activities';
 export { TemporalWorker, type TemporalWorkerOptions } from './worker';
 
 /** Token for the managed worker, independent of the client name. */

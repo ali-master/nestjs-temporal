@@ -22,7 +22,33 @@ export function Activities(scope: ActivityScope = {}): ClassDecorator {
 }
 
 /** Expose this method using a stable wire name or its method name. */
-export function Activity(name?: string): MethodDecorator {
+export type ActivityPolicy = import('@temporalio/common').ActivityOptions & {
+  name?: string;
+};
+const policy = Symbol('activity policy');
+export function activityPolicies(target: Function) {
+  const map: Record<string, ActivityPolicy> = Object.create(null);
+  for (const key of new MetadataScanner().getAllMethodNames(target.prototype)) {
+    const fn = target.prototype[key],
+      options = Reflect.getMetadata(policy, fn);
+    if (!options) continue;
+    const { name = key, ...value } = options;
+    if (!value.startToCloseTimeout && !value.scheduleToCloseTimeout)
+      throw new Error('Specify activity timeout for ' + name);
+    if (map[name]) throw new Error('Duplicate activity ' + name);
+    map[name] = value;
+  }
+  return map;
+}
+export function Activity(input?: string | ActivityPolicy): MethodDecorator {
+  const name = typeof input === 'object' ? input.name : input;
+  if (typeof input === 'object') {
+    const wire = name === undefined ? true : nonempty(name, 'activity name');
+    return (_t, _k, d) => {
+      Reflect.defineMetadata(method, wire, d.value!);
+      Reflect.defineMetadata(policy, input, d.value!);
+    };
+  }
   return SetMetadata(
     method,
     name === undefined ? true : nonempty(name, 'activity name'),
