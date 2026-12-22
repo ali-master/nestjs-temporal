@@ -1,15 +1,17 @@
-import {type DynamicModule, Inject, Module} from '@nestjs/common';
-import {DiscoveryModule} from '@nestjs/core';
-import {TemporalModule as ClientModule} from '../temporal.module';
-import {optionsToken} from '../decorators/inject';
-import {Lifecycle, LifecycleModule} from '../services/lifecycle';
-import type {AsyncOptions, TemporalOptions} from '../interfaces/options';
-import {providers, registration} from '../utils/options';
-import {ActivityExplorer} from './activities';
-import {TemporalWorker, type TemporalWorkerOptions} from './worker';
+import { ActivityContextModule } from './context';
+export { TemporalActivityContext } from './context';
+import { type DynamicModule, Inject, Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
+import { TemporalModule as ClientModule } from '../temporal.module';
+import { optionsToken } from '../decorators/inject';
+import { Lifecycle, LifecycleModule } from '../services/lifecycle';
+import type { AsyncOptions, TemporalOptions } from '../interfaces/options';
+import { providers, registration } from '../utils/options';
+import { ActivityExplorer } from './activities';
+import { TemporalWorker, type TemporalWorkerOptions } from './worker';
 
-export {Activities, Activity, type ActivityScope} from './activities';
-export {TemporalWorker, type TemporalWorkerOptions} from './worker';
+export { Activities, Activity, type ActivityScope } from './activities';
+export { TemporalWorker, type TemporalWorkerOptions } from './worker';
 
 /** Token for the managed worker, independent of the client name. */
 export const getTemporalWorkerToken = (name?: string) =>
@@ -29,7 +31,7 @@ export class TemporalModule extends ClientModule {
       useFactory: () => options,
     });
   }
-  
+
   /** Resolve worker settings through Nest DI. Routing names must be static. */
   static registerWorkerAsync(
     options: AsyncOptions<TemporalWorkerOptions> & { connectionName?: string },
@@ -38,7 +40,12 @@ export class TemporalModule extends ClientModule {
       token = getTemporalWorkerToken(options.name);
     return {
       module: TemporalModule,
-      imports: [LifecycleModule, DiscoveryModule, ...(options.imports ?? [])],
+      imports: [
+        LifecycleModule,
+        ActivityContextModule,
+        DiscoveryModule,
+        ...(options.imports ?? []),
+      ],
       providers: [
         ActivityExplorer,
         ...providers(raw, options),
@@ -61,7 +68,7 @@ export class TemporalModule extends ClientModule {
                 getTemporalWorkerToken(o.name) !== token) ||
               (o.connectionName !== undefined &&
                 optionsToken(o.connectionName) !==
-                optionsToken(options.connectionName))
+                  optionsToken(options.connectionName))
             )
               throw new Error('Worker names must match static registration');
             const worker = new TemporalWorker(
