@@ -34,10 +34,13 @@ See [Contributing](../CONTRIBUTING.md) for the complete sequence and [coverage](
 | `npm run bundle` | Compiled entry and static bundle boundary checks |
 | `npm run smoke:full` and `npm run smoke:lite` | Operational checks plus the compiled hello client and worker |
 | `npm run test:full` and `npm run test:lite` | Real SDK operations, typed results, retries, cancellation and schedules |
+| `npm run test:features` and `npm run test:features -- localhost:7233` | Encrypted messages, per-attempt providers, dynamic health probes, metrics and schedules on Lite and Full |
+| `node tests/tracing-live.cjs` after building the sample | Four spans share a trace and the Activity logger receives the same correlation ID. Pass `127.0.0.1:7233` for Full. |
+| [PostgreSQL integration](adapters.md#verify-against-postgresql) | Rollback, duplicate delivery, concurrency and acknowledgement recovery |
 | `npm run test:operator` | Explicit local administrator sample |
 | `npm run test:transports` and `npm run test:graphql` | Real requests from independent producer and worker processes |
 | `npm run test:standalone` | Separate API and worker processes under SIGINT on ephemeral ports |
-| `npm run test:pack` | Tarball allowlist, local links, declarations, isolated client, ESM named imports and README execution on localhost:7233 |
+| `npm run test:pack` | Tarball allowlist, local links, declarations, isolated client, generated contracts, ESM named imports and README execution on localhost:7233 |
 | `npm run test:cloud` | Explicit read-only check, skipped without test configuration |
 
 The SDK time-skipping tests use a separate server per test. The timer test waits for a successful status query before advancing the server clock. The drain test starts an activity, begins application shutdown, then releases the activity and checks its completion in history. Vitest excludes temporary consumer directories by selecting top-level spec files. Live examples use random IDs and queues with bounded execution timeouts. Avoid shared production queues.
