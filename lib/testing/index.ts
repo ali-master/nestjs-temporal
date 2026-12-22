@@ -4,3 +4,4 @@ export {
   TestWorkflowEnvironment,
 } from '@temporalio/testing';
 export * from './mocks';
+export * from './replay';
