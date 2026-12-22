@@ -12,7 +12,7 @@ The checks below ran on December 22, 2026 on macOS arm64 with Docker Desktop. Th
 | Transport | Nest adapters at their matching core versions. Nest GraphQL, Apollo and Mercurius adapters 13.4.5 on Nest 11 and 14.2.2 on Nest 12. GraphQL 16.15.0, Apollo Server 5.5.5, Mercurius 16.14.3, Fastify 5.12.10, TypeScript 6.0.3 |
 | Infrastructure | Docker Engine 29.10.2, Compose 5.8.1. Server and admin-tools 1.33.0, UI 2.61.0, CLI 1.11.0, PostgreSQL 16.11-alpine, Prometheus 3.5.1 |
 | Local stack results | Each passed one compiled smoke workflow, nine scenario tests and one explicit operator test. Verified concurrent stacks and restart with the same volumes. |
-| External checks | One Cloud namespace check skipped without credentials. No Cloud behavior verified. Hosted CI and publication were not run. |
+| External checks | The Cloud namespace check was skipped without credentials. The results above come from local runs. Hosted CI could not start the jobs. |
 
 ## Evidence
 

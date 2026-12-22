@@ -2,7 +2,7 @@
 
 ## Exports and installation
 
-Use `npm install @usex/nestjs-temporal` after publication. For this private build use the [local installation procedure](../CONTRIBUTING.md). Use one version of each SDK dependency throughout the process. The tested version is 1.28.0.
+Run `npm install @usex/nestjs-temporal` in your NestJS application. To test changes from source, follow the [local installation procedure](../CONTRIBUTING.md). Keep all Temporal SDK dependencies on 1.28.0 throughout the process.
 
 | Entry | Exports and peers |
 | --- | --- |

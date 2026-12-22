@@ -2,7 +2,9 @@
   "name": "@usex/nestjs-temporal",
   "version": "0.1.0",
   "description": "Temporal clients and workers for NestJS with injectable activities",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "MIT",
   "author": {
     "name": "Ali Torki",

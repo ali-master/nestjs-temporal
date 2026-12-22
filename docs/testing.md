@@ -2,7 +2,7 @@
 
 ## Compile the quick start
 
-For a standalone check, use a CommonJS package with TypeScript, @types/node and the [required peers](modules.md#exports-and-installation). Put the five [README files](../README.md) under `src/`. With the development tarball installed, the following `tsconfig.json` matches the sample's module layout.
+For a standalone check, use a CommonJS package with TypeScript, @types/node and the [required peers](modules.md#exports-and-installation). Install `@usex/nestjs-temporal` and put the five [README files](../README.md) under `src/`. The following `tsconfig.json` matches the sample's module layout.
 
 ```json
 {

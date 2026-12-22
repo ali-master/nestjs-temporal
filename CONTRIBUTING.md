@@ -24,6 +24,6 @@ npm run full:down
 
 Build before typechecking the examples. The package imports its public exports from `dist`. Run build scripts sequentially because each replaces that directory. The first SDK time-skipping test may download a binary. The GraphQL project uses its own lockfile and packs the local package during installation.
 
-For local development run `npm pack`, then `npm install /absolute/path/to/usex-nestjs-temporal-0.1.0.tgz` in an existing Nest application. Install SDK peers at 1.28.0 as shown in the [quick start](README.md). The package is private pending registry authorization. A public lookup returned 404 and the current account could not verify scope rights. Release, deployment, tags and remote automation are disabled.
+For local development run `npm pack`, then install the resulting tarball in an existing Nest application with `npm install /absolute/path/to/usex-nestjs-temporal-0.1.0.tgz`. Use the filename printed by `npm pack`. Install SDK peers at 1.28.0 as shown in the [quick start](README.md).
 
 Use conventional commits such as `feat(worker)` and `test(client)`. Run `npm run format` before submitting. Retain the MIT attribution. Use separate disposable checkouts for the compatibility matrix. `scripts/nest11.mjs` changes package and lock files in CI only. No Cloud credentials are needed.

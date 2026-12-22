@@ -18,7 +18,7 @@
 npm install @usex/nestjs-temporal
 ```
 
-For this development build, [install locally](CONTRIBUTING.md) or [run the sample](#run-the-sample). The registry command applies after publication.
+To try the integration from source, [run the sample](#run-the-sample) or [install a local build](CONTRIBUTING.md).
 
 Use **NestJS 11 or 12** with **Node.js 22.14+, 24 or 26**. Keep Temporal SDK packages aligned at **1.28.0**. An API process only needs the client. For the combined example, install the worker peers too.
 
