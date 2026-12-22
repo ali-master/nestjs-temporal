@@ -1,6 +1,8 @@
-import {Injectable, Scope, SetMetadata} from '@nestjs/common';
-import {DiscoveryService, MetadataScanner} from '@nestjs/core';
-import {nonempty} from '../utils/options';
+import { ModuleRef } from '@nestjs/core';
+import { invokeActivity } from './pipeline';
+import { Injectable, Scope, SetMetadata } from '@nestjs/common';
+import { DiscoveryService, MetadataScanner } from '@nestjs/core';
+import { nonempty } from '../utils/options';
 
 const group = Symbol('Temporal activities'),
   method = Symbol('Temporal activity');
@@ -32,12 +34,12 @@ export class ActivityExplorer {
   constructor(
     private readonly discovery: DiscoveryService,
     private readonly scanner: MetadataScanner,
-  ) {
-  }
-  
+    private readonly ref: ModuleRef,
+  ) {}
+
   collect(worker: string, queue: string, plain?: object) {
     const map: Record<string, Function> = Object.create(null);
-    
+
     function add(name: string, fn: Function) {
       nonempty(name, 'activity name');
       if (typeof fn !== 'function')
@@ -45,16 +47,16 @@ export class ActivityExplorer {
       if (Object.hasOwn(map, name))
         throw new Error(
           'Duplicate activity ' +
-          name +
-          ' on worker ' +
-          worker +
-          ' (queue ' +
-          queue +
-          ')',
+            name +
+            ' on worker ' +
+            worker +
+            ' (queue ' +
+            queue +
+            ')',
         );
       map[name] = fn;
     }
-    
+
     for (const [name, fn] of Object.entries(plain ?? {})) add(name, fn);
     const seen = new Set<object>();
     for (const provider of this.discovery.getProviders()) {
@@ -87,7 +89,10 @@ export class ActivityExplorer {
         const fn = instance[key];
         if (typeof fn !== 'function') continue;
         const name = Reflect.getMetadata(method, fn);
-        if (name) add(name === true ? key : name, fn.bind(instance));
+        if (name)
+          add(name === true ? key : name, (...args: unknown[]) =>
+            invokeActivity(this.ref, instance, key, args),
+          );
       }
     }
     return map;
