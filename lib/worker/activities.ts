@@ -1,4 +1,5 @@
-import { ModuleRef } from '@nestjs/core';
+import { Context } from '@temporalio/activity';
+import { ContextIdFactory, ModuleRef } from '@nestjs/core';
 import { invokeActivity } from './pipeline';
 import { Injectable, Scope, SetMetadata } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner } from '@nestjs/core';
@@ -9,6 +10,7 @@ const group = Symbol('Temporal activities'),
 
 /** Both selectors must match when supplied. Without selectors only the default worker matches. */
 export interface ActivityScope {
+  scope?: 'request';
   taskQueue?: string;
   worker?: string;
 }
@@ -87,7 +89,7 @@ export class ActivityExplorer {
     const seen = new Set<object>();
     for (const provider of this.discovery.getProviders()) {
       const instance = provider.instance;
-      if (provider.isAlias || seen.has(instance)) continue;
+      if (provider.isAlias || (instance && seen.has(instance))) continue;
       const type = instance?.constructor;
       const scope: ActivityScope | undefined =
         (typeof type === 'function' && Reflect.getMetadata(group, type)) ||
@@ -99,6 +101,28 @@ export class ActivityExplorer {
         (!scope.taskQueue && !scope.worker && worker !== 'default')
       )
         continue;
+      if (scope.scope === 'request') {
+        if (
+          provider.scope !== Scope.REQUEST ||
+          !provider.metatype ||
+          provider.token !== provider.metatype
+        )
+          throw Error('Register a request scoped activity class');
+        const prototype = provider.metatype.prototype;
+        for (const key of this.scanner.getAllMethodNames(prototype)) {
+          const name = Reflect.getMetadata(method, prototype[key]);
+          if (name)
+            add(name === true ? key : name, async (...args: unknown[]) => {
+              const id = ContextIdFactory.create();
+              this.ref.registerRequestByContextId(Context.current().info, id);
+              const target = await this.ref.resolve(provider.token, id, {
+                strict: false,
+              });
+              return invokeActivity(this.ref, target, key, args, id);
+            });
+        }
+        continue;
+      }
       if (
         provider.scope === Scope.TRANSIENT ||
         provider.scope === Scope.REQUEST ||
