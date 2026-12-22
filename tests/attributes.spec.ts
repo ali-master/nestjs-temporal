@@ -7,8 +7,9 @@ it('converts only declared typed visibility fields', () => {
   expect(() => searchAttributes(schema, { Missing: 1 } as never)).toThrow(
     'Unknown',
   );
-  if (false) {
+  const invalidInput = () => {
     // @ts-expect-error numeric attribute
     searchAttributes(schema, { Total: '3' });
-  }
+  };
+  expect(invalidInput).toBeTypeOf('function');
 });
