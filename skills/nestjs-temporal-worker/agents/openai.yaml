@@ -1,0 +1,3 @@
+interface:
+  display_name: "NestJS Temporal Worker"
+  short_description: "Wire NestJS Activities and deterministic Workflows"

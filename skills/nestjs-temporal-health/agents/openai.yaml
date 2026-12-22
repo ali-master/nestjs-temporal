@@ -1,0 +1,3 @@
+interface:
+  display_name: "NestJS Temporal Health"
+  short_description: "Check Worker liveness and namespace readiness"

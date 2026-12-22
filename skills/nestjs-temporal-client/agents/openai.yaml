@@ -1,0 +1,3 @@
+interface:
+  display_name: "NestJS Temporal Client"
+  short_description: "Inject typed Workflow clients into NestJS services"

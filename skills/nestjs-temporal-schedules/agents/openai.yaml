@@ -1,0 +1,3 @@
+interface:
+  display_name: "NestJS Temporal Schedules"
+  short_description: "Manage recurring Workflows and schedule reconciliation"
