@@ -1,0 +1,61 @@
+name: Verification
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, package-manager-cache: false }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm pack --dry-run
+
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+        nest: [11, 12]
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ matrix.node }}", package-manager-cache: false }
+      - if: matrix.nest == 11
+        run: node scripts/nest11.mjs
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run lite:up
+      - run: npm run test:transports -- localhost:7234
+      - run: npm run test:standalone -- localhost:7234
+      - run: npm run test:graphql -- localhost:7234
+      - if: always()
+        run: npm run lite:down
+
+  stacks:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, package-manager-cache: false }
+      - run: npm ci
+      - run: npm run full:up && npm run lite:up
+      - run: npm run smoke:full && npm run smoke:lite
+      - run: npm run test:full && npm run test:lite
+      - run: npm run test:operator && npm run test:operator -- localhost:7234
+      - run: npm run test:pack
+      - if: always()
+        run: npm run lite:down && npm run full:down
