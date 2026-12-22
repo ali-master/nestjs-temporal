@@ -10,3 +10,4 @@ export function proxyActivityContracts<T extends object>(
   }
   return result as ReturnType<typeof proxyActivities<T>>;
 }
+export { saga } from './saga';
