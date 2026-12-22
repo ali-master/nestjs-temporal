@@ -1,18 +1,39 @@
-import {type DynamicModule, Module} from '@nestjs/common';
-import {Client, Connection} from '@temporalio/client';
-import {getTemporalClientToken, getTemporalConnectionToken, optionsToken,} from './decorators/inject';
-import type {AsyncOptions, TemporalOptions} from './interfaces/options';
-import {Lifecycle, LifecycleModule} from './services/lifecycle';
-import {endpoint, providers, validateAuth} from './utils/options';
+import { type DynamicModule, Module } from '@nestjs/common';
+import { Client, Connection } from '@temporalio/client';
+import {
+  getTemporalClientToken,
+  getTemporalConnectionToken,
+  optionsToken,
+} from './decorators/inject';
+import type { AsyncOptions, TemporalOptions } from './interfaces/options';
+import { Lifecycle, LifecycleModule } from './services/lifecycle';
+import { provideWorkflow, type WorkflowFeature } from './workflow.provider';
+import { nonempty, endpoint, providers, validateAuth } from './utils/options';
 
 /** One global configuration per connection name in this Nest application. */
 @Module({})
 export class TemporalModule {
+  static forFeature(features: WorkflowFeature<import('@temporalio/client').Workflow>[]): DynamicModule {
+    const tokens = new Set();
+    const bindings = features.map((f) => {
+      if (tokens.has(f.workflow)) throw new Error('Duplicate workflow token');
+      tokens.add(f.workflow);
+      nonempty(f.taskQueue, 'task queue');
+      if (typeof f.workflowId !== 'function')
+        nonempty(f.workflowId, 'workflow id');
+      return provideWorkflow(f.workflow, f.name, f.connectionName, f);
+    });
+    return {
+      module: TemporalModule,
+      providers: bindings,
+      exports: bindings.map((p) => p.provide),
+    };
+  }
   /** Register a producer, or shared defaults with client disabled. */
   static forRoot(options: TemporalOptions = {}): DynamicModule {
-    return this.forRootAsync({name: options.name, useFactory: () => options});
+    return this.forRootAsync({ name: options.name, useFactory: () => options });
   }
-  
+
   /** Resolve configuration from imported Nest providers. */
   static forRootAsync(options: AsyncOptions<TemporalOptions>): DynamicModule {
     const raw = Symbol('TemporalOptions'),
@@ -75,7 +96,7 @@ export class TemporalModule {
             new Client({
               ...o.client,
               connection: c,
-              ...(o.namespace !== undefined ? {namespace: o.namespace} : {}),
+              ...(o.namespace !== undefined ? { namespace: o.namespace } : {}),
             }),
         },
       ],

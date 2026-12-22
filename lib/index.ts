@@ -12,4 +12,8 @@ export type {
   OptionsFactory,
   Resource,
 } from './interfaces/options';
-export { TemporalWorkflow, provideWorkflow } from './workflow.provider';
+export {
+  TemporalWorkflow,
+  provideWorkflow,
+  type WorkflowFeature,
+} from './workflow.provider';
