@@ -1,12 +1,15 @@
 import { Test } from '@nestjs/testing';
 import {
   UsePipes,
+  ValidationPipe,
   UseGuards,
   UseInterceptors,
   UseFilters,
   Catch,
   Injectable,
 } from '@nestjs/common';
+import { IsInt } from 'class-validator';
+import { z } from 'zod';
 import { map } from 'rxjs';
 import {
   Activity,
@@ -79,6 +82,46 @@ it('runs Nest enhancers and maps permanent errors', async () => {
         },
       }).transform(1),
     ).rejects.toMatchObject({ nonRetryable: true });
+  } finally {
+    await app.close();
+  }
+});
+
+class Quantity {
+  @IsInt() count!: number;
+}
+@Activities()
+class Validated {
+  @Activity()
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async quantity(dto: Quantity) {
+    return dto instanceof Quantity && dto.count;
+  }
+  @Activity()
+  @UsePipes(new TemporalSchemaPipe(z.string().trim().min(1)))
+  async name(value: string) {
+    return value;
+  }
+}
+it('applies DTO metadata and Zod transformations on discovered handlers', async () => {
+  const app = await Test.createTestingModule({
+    imports: [
+      TemporalModule.forRoot({ client: false }),
+      TemporalModule.registerWorker({ taskQueue: 'q' }),
+    ],
+    providers: [Validated],
+  }).compile();
+  try {
+    const handlers = app.get(ActivityExplorer).collect('default', 'q');
+    expect(await handlers.quantity({ count: 2 })).toBe(2);
+    await expect(handlers.quantity({ count: 1.2 })).rejects.toMatchObject({
+      status: 400,
+    });
+    expect(await handlers.name(' x ')).toBe('x');
+    await expect(handlers.name(' ')).rejects.toMatchObject({
+      nonRetryable: true,
+      type: 'ValidationError',
+    });
   } finally {
     await app.close();
   }
