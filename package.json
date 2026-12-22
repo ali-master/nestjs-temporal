@@ -57,6 +57,10 @@
     "./outbox": {
       "types": "./dist/outbox/index.d.ts",
       "default": "./dist/outbox/index.js"
+    },
+    "./encryption": {
+      "types": "./dist/encryption/index.d.ts",
+      "default": "./dist/encryption/index.js"
     }
   },
   "files": [
@@ -110,7 +114,8 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "@babel/parser": "^7.29.0",
-    "nexus-rpc": "0.0.3"
+    "nexus-rpc": "0.0.3",
+    "@temporalio/proto": "1.28.0"
   },
   "peerDependenciesMeta": {
     "@temporalio/worker": {
@@ -141,6 +146,9 @@
       "optional": true
     },
     "nexus-rpc": {
+      "optional": true
+    },
+    "@temporalio/proto": {
       "optional": true
     }
   },
