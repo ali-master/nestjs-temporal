@@ -53,6 +53,10 @@
     "./transports": {
       "types": "./dist/transports/index.d.ts",
       "default": "./dist/transports/index.js"
+    },
+    "./outbox": {
+      "types": "./dist/outbox/index.d.ts",
+      "default": "./dist/outbox/index.js"
     }
   },
   "files": [
