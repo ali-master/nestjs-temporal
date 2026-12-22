@@ -7,7 +7,7 @@ for (const cwd of ['.', 'sample/graphql']) {
   const pkg = JSON.parse(readFileSync(path));
   for (const deps of [pkg.devDependencies, pkg.dependencies ?? {}]) {
     for (const name of Object.keys(deps)) {
-      if (name.startsWith('@nestjs/'))
+      if (name.startsWith('@nestjs/') && name !== '@nestjs/terminus')
         deps[name] = /^@nestjs\/(apollo|mercurius|graphql)$/.test(name)
           ? '13.4.5'
           : '11.2.14';
