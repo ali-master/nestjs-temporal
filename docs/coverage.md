@@ -1,5 +1,22 @@
 # Capability and verification matrix
 
+## 1.0.0 local verification
+
+Use [the version guide](releases.md) for per-feature tests and [the verification commands](testing.md#reproduce-the-checks) to repeat the checks. The results below describe the local source build with Temporal TypeScript SDK 1.28.0.
+
+| Area | Result |
+| --- | --- |
+| Compatibility | Type checking and 74 Vitest tests on Node 22.23.2, 24.24.0 and 26.13.0 with Nest 11.2.14 and 12.7.4. The tests include real Zod and Nest DTO validation. |
+| Full and Lite | Each passed smoke, nine SDK scenarios, an operator test and an encrypted feature test. The feature test runs concurrent Activities in different request contexts, probes a dynamic pool, checks Prometheus metrics, sends typed messages and preserves a paused schedule through reconciliation. |
+| Tracing | An in-memory exporter recorded client, workflow, scheduling and activity spans under one trace. The Activity log matched its correlation ID and trace ID on both stacks. |
+| Producers | Three transport checks, two standalone shutdown tests and two GraphQL tests on Lite. |
+| PostgreSQL | Prisma, TypeORM and Drizzle verified rollback, repeated enqueue and two concurrent dispatchers. A separate node-postgres run against a live Lite Worker verified recovery after a lost database acknowledgement. |
+| Package | The installed CLI generated contracts for a fresh consumer. The client and namespace health module loaded without the Worker SDK. The README example ran on Full. |
+
+These are local results. Remote CI, Temporal Cloud, production traffic ramping, multi-replica lease infrastructure and an external telemetry collector were outside these runs. Validate your own access controls, retention windows and replay histories before deployment.
+
+## Historical baseline for 0.1.0
+
 The checks below ran on December 22, 2026 on macOS arm64 with Docker Desktop. The package under test was `@usex/nestjs-temporal@0.1.0`. Use the [test commands](testing.md#reproduce-the-checks) to reproduce them.
 
 ## Tested combinations
