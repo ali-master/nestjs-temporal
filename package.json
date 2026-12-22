@@ -1,6 +1,6 @@
 {
   "name": "@usex/nestjs-temporal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Temporal clients and workers for NestJS with injectable activities",
   "publishConfig": {
     "access": "public"
