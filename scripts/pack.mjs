@@ -1,13 +1,7 @@
-import { execFileSync } from 'node:child_process';
-import {
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-  existsSync,
-} from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
-import { tmpdir } from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync,} from 'node:fs';
+import {dirname, join, resolve} from 'node:path';
+import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
 
 const cwd = mkdtempSync(join(tmpdir(), 'temporal-consumer-'));
@@ -27,7 +21,7 @@ try {
       encoding: 'utf8',
     }),
   );
-  for (const { path } of pack.files) {
+  for (const {path} of pack.files) {
     assert.match(
       path,
       /^(?:dist\/.+\.(?:d\.ts|js)|schematics\/[a-z-]+\.json|assets\/[\w-]+\.(?:png|svg)|docs\/[\w-]+\.md|README\.md|CONTRIBUTING\.md|LICENSE|package\.json)$/,
@@ -54,7 +48,7 @@ try {
       }
     }
   }
-  save('package.json', JSON.stringify({ name: 'consumer', private: true }));
+  save('package.json', JSON.stringify({name: 'consumer', private: true}));
   const versions = JSON.parse(readFileSync('package.json')).devDependencies;
   const deps = (names) => names.map((name) => name + '@' + versions[name]);
   install(
@@ -125,6 +119,16 @@ try {
     ]),
   );
   for (const [, file, code] of snippets) save(file, code);
+  install(...deps(['@babel/parser']));
+  run('node_modules/.bin/nest-temporal', [
+    'contracts',
+    'workflows.ts',
+    'generated.ts',
+  ]);
+  assert.match(
+    readFileSync(join(cwd, 'generated.ts'), 'utf8'),
+    /class HelloWorkflow/,
+  );
   run('node_modules/.bin/tsc', []);
   assert.match(run('node', ['dist/main.js']), /Hello, Ada!/);
   install(...deps(['@temporalio/testing']));
@@ -145,5 +149,5 @@ try {
     'bytes, client and quick start passed',
   );
 } finally {
-  rmSync(cwd, { recursive: true, force: true });
+  rmSync(cwd, {recursive: true, force: true});
 }
