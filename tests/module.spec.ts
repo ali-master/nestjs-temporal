@@ -196,13 +196,11 @@ it.each([{ workflowsPath: 'a', workflowBundle: { code: 'b' } }, {}])(
 it('rolls back a running worker when the next connection fails', async () => {
   const close = vi.fn(),
     shutdown = vi.fn();
-  const create = vi
-    .spyOn(Worker, 'create')
-    .mockResolvedValue({
-      getState: () => 'RUNNING',
-      run: async () => {},
-      shutdown,
-    } as unknown as Worker);
+  const create = vi.spyOn(Worker, 'create').mockResolvedValue({
+    getState: () => 'RUNNING',
+    run: async () => {},
+    shutdown,
+  } as unknown as Worker);
   try {
     const app = await Test.createTestingModule({
       imports: [

@@ -84,22 +84,13 @@ export class MockWorkflow<T extends Workflow> {
     if (!this.results.has(id)) throw new Error('Unknown workflow ' + id);
     return this.results.get(id);
   }
-  query(
-    id: string,
-    ...args: [string | {name:string}, ...unknown[]]
-  ) {
+  query(id: string, ...args: [string | { name: string }, ...unknown[]]) {
     return this.getHandle(id).query(...args);
   }
-  signal(
-    id: string,
-    ...args: [string | {name:string}, ...unknown[]]
-  ) {
+  signal(id: string, ...args: [string | { name: string }, ...unknown[]]) {
     return this.getHandle(id).signal(...args);
   }
-  update(
-    id: string,
-    ...args: [string | {name:string}, ...unknown[]]
-  ) {
+  update(id: string, ...args: [string | { name: string }, ...unknown[]]) {
     return this.getHandle(id).executeUpdate(...args);
   }
 }

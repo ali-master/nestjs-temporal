@@ -8,13 +8,11 @@ import { vi } from 'vitest';
 import { Worker } from '@temporalio/worker';
 it('protects pool names, restarts and drains dynamic workers', async () => {
   const shutdown = vi.fn();
-  const spy = vi
-    .spyOn(Worker, 'create')
-    .mockResolvedValue({
-      run: () => Promise.resolve(),
-      getState: () => 'RUNNING',
-      shutdown,
-    } as unknown as Worker);
+  const spy = vi.spyOn(Worker, 'create').mockResolvedValue({
+    run: () => Promise.resolve(),
+    getState: () => 'RUNNING',
+    shutdown,
+  } as unknown as Worker);
   const app = await Test.createTestingModule({
     imports: [
       TemporalModule.forRoot({ client: false }),
