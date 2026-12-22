@@ -1,6 +1,11 @@
 import { Inject } from '@nestjs/common';
 import { registration } from '../utils/options';
 
+export const workerManagerToken = Symbol('TemporalWorkerManager');
+/** Token shared by static registration, dynamic pools and Terminus. */
+export const getTemporalWorkerToken = (name?: string) =>
+  'Temporal:worker:' + registration(name);
+
 /** Nest token for the official Client. */
 export const getTemporalClientToken = (name?: string) =>
   'Temporal:client:' + registration(name);

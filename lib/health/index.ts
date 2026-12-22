@@ -2,8 +2,12 @@ import { Injectable, Module } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { TerminusModule, HealthIndicatorService } from '@nestjs/terminus';
 import type { Client } from '@temporalio/client';
-import { getTemporalClientToken } from '../decorators/inject';
-import { getTemporalWorkerToken, type TemporalWorker } from '../worker';
+import {
+  getTemporalClientToken,
+  getTemporalWorkerToken,
+  workerManagerToken,
+} from '../decorators/inject';
+import type { TemporalWorker, TemporalWorkerManager } from '../worker';
 @Injectable()
 export class TemporalHealthIndicator {
   constructor(
@@ -29,9 +33,16 @@ export class TemporalHealthIndicator {
   async checkWorker(name: string, key = 'worker-' + name, requirePoll = false) {
     const check = this.service.check(key);
     try {
-      const pool = this.ref.get<TemporalWorker>(getTemporalWorkerToken(name), {
-        strict: false,
-      });
+      const token = getTemporalWorkerToken(name);
+      let pool: TemporalWorker | undefined;
+      try {
+        pool = this.ref.get<TemporalWorker>(token, { strict: false });
+      } catch {
+        pool = this.ref
+          .get<TemporalWorkerManager>(workerManagerToken, { strict: false })
+          .get(name);
+      }
+      if (!pool) return check.down({ reason: 'worker unavailable' });
       const detail = {
         state: pool.worker?.getState() ?? 'UNAVAILABLE',
         polling: pool.ready,

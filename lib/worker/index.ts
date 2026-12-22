@@ -3,7 +3,7 @@ export { TemporalActivityContext } from './context';
 import { type DynamicModule, Inject, Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { TemporalModule as ClientModule } from '../temporal.module';
-import { optionsToken } from '../decorators/inject';
+import { getTemporalWorkerToken, optionsToken } from '../decorators/inject';
 import { Lifecycle, LifecycleModule } from '../services/lifecycle';
 import type { AsyncOptions, TemporalOptions } from '../interfaces/options';
 import { providers, registration } from '../utils/options';
@@ -19,9 +19,7 @@ export {
 } from './activities';
 export { TemporalWorker, type TemporalWorkerOptions } from './worker';
 
-/** Token for the managed worker, independent of the client name. */
-export const getTemporalWorkerToken = (name?: string) =>
-  'Temporal:worker:' + registration(name);
+export { getTemporalWorkerToken };
 /** Inject a worker to read health and run-loop failures. */
 export const InjectTemporalWorker = (name?: string) =>
   Inject(getTemporalWorkerToken(name));

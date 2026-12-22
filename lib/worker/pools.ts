@@ -1,7 +1,11 @@
 import { Injectable, Module } from '@nestjs/common';
 import { ModuleRef, DiscoveryModule } from '@nestjs/core';
 import { Lifecycle, LifecycleModule } from '../services/lifecycle';
-import { optionsToken } from '../decorators/inject';
+import {
+  optionsToken,
+  workerManagerToken,
+  getTemporalWorkerToken,
+} from '../decorators/inject';
 import { ActivityExplorer } from './activities';
 import { TemporalWorker, type TemporalWorkerOptions } from './worker';
 import { nonempty } from '../utils/options';
@@ -29,7 +33,7 @@ export class TemporalWorkerManager {
       options,
       this.explorer,
     );
-    this.lifecycle.register('Temporal:worker:' + name, worker);
+    this.lifecycle.register(getTemporalWorkerToken(name), worker);
     this.active.set(name, worker);
     try {
       await worker.start();
@@ -55,14 +59,18 @@ export class TemporalWorkerManager {
     } finally {
       if (this.get(name) === worker) {
         this.active.delete(name);
-        this.lifecycle.remove('Temporal:worker:' + name, worker);
+        this.lifecycle.remove(getTemporalWorkerToken(name), worker);
       }
     }
   }
 }
 @Module({
   imports: [ActivityContextModule, LifecycleModule, DiscoveryModule],
-  providers: [TemporalWorkerManager, ActivityExplorer],
+  providers: [
+    TemporalWorkerManager,
+    ActivityExplorer,
+    { provide: workerManagerToken, useExisting: TemporalWorkerManager },
+  ],
   exports: [TemporalWorkerManager],
 })
 export class TemporalWorkerManagerModule {}
