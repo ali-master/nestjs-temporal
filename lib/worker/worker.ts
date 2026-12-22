@@ -1,8 +1,14 @@
-import {Logger} from '@nestjs/common';
-import {NativeConnection, type NativeConnectionOptions, Worker, type WorkerOptions,} from '@temporalio/worker';
-import type {Resource, TemporalOptions} from '../interfaces/options';
-import {endpoint, nonempty, validateAuth} from '../utils/options';
-import type {ActivityExplorer} from './activities';
+import { EventEmitter } from 'node:events';
+import { Logger } from '@nestjs/common';
+import {
+  NativeConnection,
+  type NativeConnectionOptions,
+  Worker,
+  type WorkerOptions,
+} from '@temporalio/worker';
+import type { Resource, TemporalOptions } from '../interfaces/options';
+import { endpoint, nonempty, validateAuth } from '../utils/options';
+import type { ActivityExplorer } from './activities';
 
 /** Standard Worker options plus routing and connection ownership. */
 export interface TemporalWorkerOptions extends Omit<
@@ -16,7 +22,13 @@ export interface TemporalWorkerOptions extends Omit<
 }
 
 /** Lifecycle and health of one worker pool. The SDK worker exists after bootstrap. */
-export class TemporalWorker {
+export class TemporalWorker extends EventEmitter<{
+  starting: [];
+  started: [];
+  failed: [unknown];
+  stopping: [];
+  stopped: [];
+}> {
   private native?: NativeConnection;
   private owned = false;
   private pending?: Promise<void>;
@@ -24,30 +36,31 @@ export class TemporalWorker {
   private stopping?: Promise<void>;
   private sdk?: Worker;
   private failure?: unknown;
-  
+
   constructor(
     private readonly name: string,
     private readonly root: TemporalOptions,
     private readonly options: TemporalWorkerOptions,
     private readonly explorer: ActivityExplorer,
   ) {
+    super();
   }
-  
+
   /** Live SDK instance for diagnostics. */
   get worker() {
     return this.sdk;
   }
-  
+
   /** The original run-loop error, if any. */
   get error() {
     return this.failure;
   }
-  
+
   /** A running loop can still be waiting for its first poll. */
   get live() {
     return this.sdk?.getState() === 'RUNNING' && !this.failure;
   }
-  
+
   /** Snapshot of outstanding polls. A fully occupied worker may have none. */
   get ready() {
     const s = this.sdk?.getStatus();
@@ -56,15 +69,23 @@ export class TemporalWorker {
       !!(s?.hasOutstandingWorkflowPoll || s?.hasOutstandingActivityPoll)
     );
   }
-  
+
   /** Called by the module during application bootstrap. */
   start() {
     if (this.stopping)
       return Promise.reject(new Error('Temporal worker already stopped'));
-    return (this.pending ??= this.open());
+    return (this.pending ??= this.open()
+      .then(() => {
+        this.emit('started');
+      })
+      .catch((e) => {
+        if (!this.failure) this.emit('failed', e);
+        throw e;
+      }));
   }
-  
+
   private async open() {
+    this.emit('starting');
     const {
       name: _name,
       connectionName: _connectionName,
@@ -99,7 +120,7 @@ export class TemporalWorker {
     const params = {
       ...shared,
       ...nativeConnectionOptions,
-      metadata: {...shared.metadata, ...nativeConnectionOptions?.metadata},
+      metadata: { ...shared.metadata, ...nativeConnectionOptions?.metadata },
     };
     if (!connection) validateAuth(params);
     this.owned = !connection || typeof connection === 'function';
@@ -115,10 +136,11 @@ export class TemporalWorker {
     });
     this.running = this.sdk.run().catch((error: unknown) => {
       this.failure = error ?? new Error('Temporal worker failed');
+      this.emit('failed', this.failure);
       Logger.error(
         'Worker ' +
-        this.name +
-        ' failed. Inspect TemporalWorker.error in a protected diagnostic context.',
+          this.name +
+          ' failed. Inspect TemporalWorker.error in a protected diagnostic context.',
         'Temporal',
       );
     });
@@ -126,13 +148,14 @@ export class TemporalWorker {
     if (this.failure) throw this.failure;
     if (!this.live) throw new Error('Worker failed to start: ' + this.name);
   }
-  
+
   /** Drain before releasing the owned native connection. Safe to repeat. */
   stop() {
     return (this.stopping ??= this.drain());
   }
-  
+
   private async drain() {
+    this.emit('stopping');
     await this.pending?.catch(() => undefined);
     try {
       if (this.sdk?.getState() === 'RUNNING') this.sdk.shutdown();
@@ -140,6 +163,7 @@ export class TemporalWorker {
       if (this.failure) throw this.failure;
     } finally {
       if (this.owned) await this.native?.close();
+      this.emit('stopped');
     }
   }
 }
