@@ -6,11 +6,11 @@ Run `npm install @usex/nestjs-temporal` in your NestJS application. To test chan
 
 | Entry | Exports and peers |
 | --- | --- |
-| `@usex/nestjs-temporal` | `TemporalModule` with root methods, `TemporalWorkflow`, `provideWorkflow`, `Client`, `Connection`, `InjectTemporalClient`, `InjectTemporalConnection`, `getTemporalClientToken`, `getTemporalConnectionToken`, types `TemporalOptions`, `AsyncOptions`, `OptionsFactory` and `Resource`. Requires Nest common/core 11 or 12, reflect-metadata 0.2, RxJS 7.8 and @temporalio/client. |
+| `@usex/nestjs-temporal` | `TemporalModule` with root methods, `TemporalWorkflow`, `provideWorkflow`, `Client`, `Connection`, `InjectTemporalClient`, `InjectTemporalConnection`, `getTemporalClientToken`, `getTemporalConnectionToken`, types `TemporalOptions`, `AsyncOptions`, `OptionsFactory` and `Resource`. Requires Nest common/core 11 or 12, reflect-metadata 0.2, RxJS 7.8 and both @temporalio/client and @temporalio/common. |
 | `@usex/nestjs-temporal/worker` | `TemporalModule` extends the client module with worker methods. Also exports `TemporalWorker`, `TemporalWorkerOptions`, `Activities`, `Activity`, `ActivityScope`, `InjectTemporalWorker` and `getTemporalWorkerToken`. Install @temporalio/worker, @temporalio/workflow and @temporalio/activity. Install @temporalio/common if importing it directly. |
 | `@usex/nestjs-temporal/testing` | Re-exports `MockActivityEnvironment` and `TestWorkflowEnvironment`. Install @temporalio/testing and the worker peers as development dependencies. |
 
-Import the module from the worker entry only in processes that need workers. The root entry does not import worker code or the native bridge. There is no separate feature registry. Import the worker registration into the module consuming its status token. Roots export application-wide client tokens. Register activity providers in the owning Nest module.
+Import the module from the worker entry only in processes that need workers. The root entry does not import worker code or the native bridge. Use [forFeature](workflow-client.md) for module-local producer defaults. See the [extension table](api.md#optional-entry-points) for additional subpaths. Import the worker registration into the module consuming its status token. Roots export application-wide client tokens. Register activity providers in the owning Nest module.
 
 ## Inject one workflow
 
@@ -41,7 +41,7 @@ export class GreetingsModule {}
 
 Here `Hello` is the pure function signature from the [quick start](../README.md). The second argument is the exact name exported from the workflow entry point. The optional third argument selects a named root, here `TemporalModule.forRoot({ name: 'east' })`. Omit it for the default client. Use distinct tokens for distinct bindings in one module. Export the token from its owner only when another module needs to inject it directly.
 
-The factory delegates to SDK start and execute with the supplied options. Workflow IDs and queues remain explicit. Use the injected Client for other APIs. In tests replace the token via `Test.createTestingModule({ imports: [GreetingsModule] }).overrideProvider(HelloWorkflow).useValue({ execute: async () => 'ok' }).compile()`. This override needs no server or worker. See `tests/workflow-provider.spec.ts`.
+The factory delegates to SDK start and execute with the supplied options. Workflow IDs and queues remain explicit. Use the [typed handle helpers](workflow-client.md) for signals, queries and updates or the injected Client for raw APIs. In tests replace the token via `Test.createTestingModule({ imports: [GreetingsModule] }).overrideProvider(HelloWorkflow).useValue({ execute: async () => 'ok' }).compile()`. This override needs no server or worker. See `tests/workflow-provider.spec.ts`.
 
 ## Configuration
 

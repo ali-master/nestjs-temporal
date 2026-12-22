@@ -9,7 +9,8 @@
   <a href="docs/README.md">Guide</a> ·
   <a href="docs/api.md">API</a> ·
   <a href="docs/recipes.md">Recipes</a> ·
-  <a href="docs/testing.md">Testing</a>
+  <a href="docs/testing.md">Testing</a> ·
+  <a href="docs/releases.md">Version guide</a>
 </p>
 
 ## Install
@@ -20,11 +21,12 @@ npm install @usex/nestjs-temporal
 
 To try the integration from source, [run the sample](#run-the-sample) or [install a local build](CONTRIBUTING.md).
 
-Use **NestJS 11 or 12** with **Node.js 22.14+, 24 or 26**. Keep Temporal SDK packages aligned at **1.28.0**. An API process only needs the client. For the combined example, install the worker peers too.
+Use **NestJS 11 or 12** with **Node.js 22.14+, 24 or 26**. Keep Temporal SDK packages aligned at **1.28.0**. An API process uses the client and common SDK packages. For the APIs in this 1.0.0 checkout, use the [local build](CONTRIBUTING.md) if the registry version is older. For the combined example, install the worker peers too.
 
 ```sh
 npm install \
   @temporalio/client@1.28.0 \
+  @temporalio/common@1.28.0 \
   @temporalio/worker@1.28.0 \
   @temporalio/workflow@1.28.0 \
   @temporalio/activity@1.28.0
@@ -162,6 +164,31 @@ export class GreetingWorkerModule {}
 
 **4. Run it.** Start Temporal at `localhost:7233` with namespace `default`. Compile as CommonJS with [decorator metadata enabled](docs/testing.md#compile-the-quick-start). Run `node dist/main.js` from the project root. If other workers poll `greetings`, use a unique queue in both registrations.
 
+## Set defaults once
+
+For a producer that always uses the same queue, replace the `provideWorkflow` registration above with a feature import. The class token stays the same. Inject it into a service and call `this.hello.execute(name)` or `this.hello.start(name)`. The callback below creates a fresh execution per call. For retried business requests, derive the ID from the business key instead.
+
+```ts
+import { TemporalModule } from '@usex/nestjs-temporal';
+
+@Module({
+  imports: [
+    TemporalModule.forFeature([{
+      workflow: HelloWorkflow,
+      name: 'hello',
+      taskQueue: 'greetings',
+      workflowId: () => randomUUID(),
+      workflowExecutionTimeout: '30s',
+    }]),
+  ],
+  providers: [Greeter],
+  exports: [Greeter],
+})
+export class GreetingsModule {}
+```
+
+[Work with running workflows](docs/workflow-client.md) · [Validate activities](docs/pipeline.md) · [Create schedules](docs/schedules.md) · [Generate contracts](docs/tooling.md) · [Test without a server](docs/mocks.md) · [Upgrade to 1.0](docs/releases.md)
+
 ## Choose a deployment
 
 | Process | What to import | What to register |
@@ -182,6 +209,7 @@ npm ci
 npm run lite:up
 npm run sample:lite   # Hello, Ada!
 npm run test:lite     # Nine live scenarios
+npm run test:features # Encrypted workflows and scoped activities
 npm run lite:down     # Keep the SQLite volume
 ```
 
