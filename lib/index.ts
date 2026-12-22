@@ -19,3 +19,4 @@ export {
 } from './workflow.provider';
 export * from './schedules';
 export * from './tenants';
+export * from './deployments';
