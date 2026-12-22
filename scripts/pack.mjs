@@ -30,7 +30,7 @@ try {
   for (const { path } of pack.files) {
     assert.match(
       path,
-      /^(?:dist\/.+\.(?:d\.ts|js)|assets\/[\w-]+\.(?:png|svg)|docs\/[\w-]+\.md|README\.md|CONTRIBUTING\.md|LICENSE|package\.json)$/,
+      /^(?:dist\/.+\.(?:d\.ts|js)|schematics\/[a-z-]+\.json|assets\/[\w-]+\.(?:png|svg)|docs\/[\w-]+\.md|README\.md|CONTRIBUTING\.md|LICENSE|package\.json)$/,
     );
     if (path.endsWith('.png')) continue;
     const source = readFileSync(path, 'utf8');

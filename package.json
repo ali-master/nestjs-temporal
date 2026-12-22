@@ -51,7 +51,8 @@
     "dist",
     "docs",
     "assets",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "schematics"
   ],
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
@@ -174,5 +175,6 @@
   "homepage": "https://github.com/ali-master/nestjs-temporal#readme",
   "bin": {
     "nest-temporal": "dist/tooling/cli.js"
-  }
+  },
+  "schematics": "./schematics/collection.json"
 }

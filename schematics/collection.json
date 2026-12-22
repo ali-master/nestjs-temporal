@@ -1,0 +1,9 @@
+{
+  "schematics": {
+    "workflow": {
+      "description": "Create a Temporal workflow and a typed Nest feature",
+      "factory": "../dist/schematics/index#workflow",
+      "schema": "./workflow.json"
+    }
+  }
+}
