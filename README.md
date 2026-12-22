@@ -10,6 +10,7 @@
   <a href="docs/api.md">API</a> ·
   <a href="docs/recipes.md">Recipes</a> ·
   <a href="docs/testing.md">Testing</a> ·
+  <a href="#agent-skills">Agent skills</a> ·
   <a href="docs/releases.md">Version guide</a>
 </p>
 
@@ -31,6 +32,30 @@ npm install \
   @temporalio/workflow@1.28.0 \
   @temporalio/activity@1.28.0
 ```
+
+## Agent skills
+
+Install the five optional [agent skills](https://skills.sh/docs) from your application directory. Choose your coding agent when prompted.
+
+```sh
+npx skills add ali-master/nestjs-temporal --skill 'nestjs-temporal-*'
+```
+
+| Skill | Use it to |
+| --- | --- |
+| `nestjs-temporal-client` | Inject a typed Workflow client and choose how to pass start options. |
+| `nestjs-temporal-worker` | Register Activity providers, route tasks and keep Workflows deterministic. |
+| `nestjs-temporal-testing` | Mock producers, test timers and replay existing histories. |
+| `nestjs-temporal-schedules` | Configure recurring Workflows and reconcile schedules safely. |
+| `nestjs-temporal-health` | Separate Worker liveness from namespace readiness with Terminus. |
+
+To install one skill, replace the wildcard with its name. For example, to install only the testing skill for Codex, run
+
+```sh
+npx skills add ali-master/nestjs-temporal --skill nestjs-temporal-testing --agent codex
+```
+
+For local development, run `npx skills add ./skills --skill 'nestjs-temporal-*'` from this repository's root.
 
 ## Start a workflow
 
