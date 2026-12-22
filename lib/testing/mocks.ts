@@ -64,11 +64,15 @@ export class MockWorkflow<T extends Workflow> {
     };
   }
   private results = new Map<string, Promise<unknown>>();
+  private explicit = false;
+  useStartOptions() {
+    this.explicit = true;
+    return this;
+  }
   async start(...input: any[]) {
-    const options =
-      input.length === 1 && input[0]?.workflowId && input[0]?.taskQueue
-        ? input[0]
-        : undefined;
+    const options = this.explicit ? input[0] : undefined;
+    if (this.explicit && (!options?.workflowId || !options?.taskQueue))
+      throw new Error('Expected explicit workflow start options');
     const args = options ? (options.args ?? []) : input;
     const id = options?.workflowId ?? 'mock-' + this.starts.length;
     this.starts.push(input);
