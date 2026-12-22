@@ -81,3 +81,41 @@ it('routes feature operations through the selected handle', async () => {
     await app.close();
   }
 });
+
+it('keeps queue and id fields inside the workflow payload', async () => {
+  type Input = { taskQueue: string; workflowId: string };
+  abstract class ImportJob extends TemporalWorkflow<
+    (input: Input) => Promise<void>
+  > {}
+  const start = vi.fn();
+  const app = await Test.createTestingModule({
+    imports: [
+      TemporalModule.forRoot(),
+      TemporalModule.forFeature([
+        f,
+        {
+          workflow: ImportJob,
+          name: 'importJob',
+          taskQueue: 'trusted',
+          workflowId: 'job-1',
+        },
+      ]),
+    ],
+  })
+    .overrideProvider(getTemporalClientToken())
+    .useValue({ workflow: { start } })
+    .compile();
+  try {
+    const data = { taskQueue: 'other', workflowId: 'foreign' };
+    await app.get(ImportJob).start(data);
+    expect(start).toHaveBeenCalledWith('importJob', {
+      taskQueue: 'trusted',
+      workflowId: 'job-1',
+      args: [data],
+    });
+  } finally {
+    await app.close();
+  }
+  // @ts-expect-error Order workflow identifiers receive a numeric ID
+  TemporalModule.forFeature([{ ...f, workflowId: (id: string) => id }]);
+});
