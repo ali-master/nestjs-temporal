@@ -37,3 +37,28 @@ it('isolates workflow mocks and runs activities with context without a server', 
     await app.close();
   }
 });
+
+it('separates feature arguments from explicit SDK options in mocks', async () => {
+  type Input = { workflowId: string; taskQueue: string };
+  abstract class ImportJob extends TemporalWorkflow<
+    (input: Input) => Promise<string>
+  > {}
+  const service = new TemporalMockService();
+  const data = { workflowId: 'field', taskQueue: 'field' };
+  const feature = service
+    .mockWorkflow(ImportJob)
+    .implement(async (input) => input.workflowId);
+  expect(await feature.execute(data)).toBe('field');
+  const explicit = service
+    .mockWorkflow(Job)
+    .useStartOptions()
+    .implement(async (n) => String(n));
+  const handle = await explicit.start({
+    workflowId: 'registered',
+    taskQueue: 'real',
+    args: [42],
+  });
+  expect(handle.workflowId).toBe('registered');
+  expect(await handle.result()).toBe('42');
+  await expect(explicit.start(42)).rejects.toThrow('explicit');
+});
