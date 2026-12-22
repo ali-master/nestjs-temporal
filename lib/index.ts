@@ -20,3 +20,4 @@ export {
 export * from './schedules';
 export * from './tenants';
 export * from './deployments';
+export * from './completion';
