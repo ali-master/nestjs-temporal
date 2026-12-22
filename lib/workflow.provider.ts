@@ -29,6 +29,9 @@ export interface WorkflowFeature<T extends Workflow> {
 }
 
 export abstract class TemporalWorkflow<T extends Workflow> {
+  get workflowType() {
+    return this.name;
+  }
   constructor(
     private readonly client: Client,
     private readonly name: string,
