@@ -103,6 +103,11 @@ test(
         dataConverter,
         ...metrics.worker,
       });
+      const health = app.get(TemporalHealthIndicator);
+      assert.equal(
+        (await health.checkWorker('pool', 'dynamic')).dynamic.status,
+        'up',
+      );
       const hello = app.get(Hello),
         approval = app.get(Approval);
       const results = await Promise.all(
@@ -161,6 +166,10 @@ test(
         await schedule.delete();
       }
       await manager.stop('pool');
+      assert.equal(
+        (await health.checkWorker('pool', 'dynamic')).dynamic.status,
+        'down',
+      );
       assert.deepEqual(manager.list(), []);
     } finally {
       await app.close();

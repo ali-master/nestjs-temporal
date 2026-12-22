@@ -1,6 +1,6 @@
 # 0.6.0 • Health
 
-Install @nestjs/terminus 12 and Worker peers. Import TemporalHealthModule from /health and TerminusModule for your controller. Inject TemporalHealthIndicator as temporal and pass callbacks to the Terminus HealthCheckService.
+Install @nestjs/terminus 12. Namespace-only checks work without the Worker SDK. Worker checks resolve static pools and pools started by TemporalWorkerManager. Import TemporalHealthModule from /health and TerminusModule for your controller. Inject TemporalHealthIndicator as temporal and pass callbacks to the Terminus HealthCheckService.
 
 ```ts
 return health.check([

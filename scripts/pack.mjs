@@ -1,7 +1,13 @@
-import {execFileSync} from 'node:child_process';
-import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync,} from 'node:fs';
-import {dirname, join, resolve} from 'node:path';
-import {tmpdir} from 'node:os';
+import { execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 
 const cwd = mkdtempSync(join(tmpdir(), 'temporal-consumer-'));
@@ -21,7 +27,7 @@ try {
       encoding: 'utf8',
     }),
   );
-  for (const {path} of pack.files) {
+  for (const { path } of pack.files) {
     assert.match(
       path,
       /^(?:dist\/.+\.(?:d\.ts|js)|schematics\/[a-z-]+\.json|assets\/[\w-]+\.(?:png|svg)|docs\/[\w-]+\.md|README\.md|CONTRIBUTING\.md|LICENSE|package\.json)$/,
@@ -48,12 +54,13 @@ try {
       }
     }
   }
-  save('package.json', JSON.stringify({name: 'consumer', private: true}));
+  save('package.json', JSON.stringify({ name: 'consumer', private: true }));
   const versions = JSON.parse(readFileSync('package.json')).devDependencies;
   const deps = (names) => names.map((name) => name + '@' + versions[name]);
   install(
     './' + pack.filename,
     ...deps([
+      '@nestjs/terminus',
       '@nestjs/core',
       '@nestjs/common',
       'reflect-metadata',
@@ -91,12 +98,13 @@ try {
   }
   save(
     'client.ts',
-    `import {TemporalModule, Client} from '@usex/nestjs-temporal'
+    `import {TemporalHealthModule} from '@usex/nestjs-temporal/health'
+ import {TemporalModule, Client} from '@usex/nestjs-temporal'
  import {Module} from '@nestjs/common'
  import {NestFactory} from '@nestjs/core'
  import {getTemporalClientToken} from '@usex/nestjs-temporal'
  import {GreetingsModule, Greeter} from './service'
- @Module({imports:[TemporalModule.forRoot(), GreetingsModule]}) class App{}
+ @Module({imports:[TemporalModule.forRoot(), TemporalHealthModule, GreetingsModule]}) class App{}
  void NestFactory.createApplicationContext(App,{logger:false,abortOnError:false}).then(async app=>{
  if(!(app.get(Greeter) instanceof Greeter))throw Error('Missing workflow producer')
  if(!(app.get(getTemporalClientToken()) instanceof Client))throw Error('Missing client')
@@ -149,5 +157,5 @@ try {
     'bytes, client and quick start passed',
   );
 } finally {
-  rmSync(cwd, {recursive: true, force: true});
+  rmSync(cwd, { recursive: true, force: true });
 }
