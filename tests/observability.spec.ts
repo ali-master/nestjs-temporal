@@ -32,6 +32,10 @@ it('reports retries, errors and latency without payload labels', async () => {
     expect(metrics).toContain('result="failure"');
     expect(JSON.stringify(log.mock.calls)).not.toContain('secret');
     expect(() => obs.withCorrelationId('bad input', () => 1)).toThrow();
+    log.mockImplementation(() => {
+      throw Error('logger failure');
+    });
+    expect(await env.run(async () => 'accepted')).toBe('accepted');
   } finally {
     await app.close();
   }

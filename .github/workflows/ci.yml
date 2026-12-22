@@ -56,6 +56,7 @@ jobs:
       - run: npm run smoke:full && npm run smoke:lite
       - run: npm run test:full && npm run test:lite
       - run: npm run test:features && npm run test:features -- localhost:7233
+      - run: node tests/tracing-live.cjs && node tests/tracing-live.cjs 127.0.0.1:7233
       - run: npm run test:operator && npm run test:operator -- localhost:7234
       - run: npm run test:pack
       - if: always()
