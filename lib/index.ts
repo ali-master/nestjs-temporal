@@ -18,3 +18,4 @@ export {
   type WorkflowFeature,
 } from './workflow.provider';
 export * from './schedules';
+export * from './tenants';
