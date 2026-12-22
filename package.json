@@ -96,7 +96,8 @@
     "sample:lite": "npm run build:sample && node sample/dist/main.js localhost:${LITE_PORT:-7234}",
     "test:lite": "npm run bundle && node sample/dist/scenarios.js localhost:${LITE_PORT:-7234}",
     "smoke:lite": "node scripts/health.mjs lite && npm run sample:lite",
-    "test:standalone": "npm run build:sample && node scripts/standalone.mjs"
+    "test:standalone": "npm run build:sample && node scripts/standalone.mjs",
+    "test:features": "npm run build:sample && node sample/dist/features.test.js"
   },
   "peerDependencies": {
     "@nestjs/common": "^11 || ^12",
