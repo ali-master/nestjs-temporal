@@ -41,6 +41,10 @@
     "./observability": {
       "types": "./dist/observability/index.d.ts",
       "default": "./dist/observability/index.js"
+    },
+    "./tooling": {
+      "types": "./dist/tooling/index.d.ts",
+      "default": "./dist/tooling/index.js"
     }
   },
   "files": [
@@ -80,18 +84,19 @@
   "peerDependencies": {
     "@nestjs/common": "^11 || ^12",
     "@nestjs/core": "^11 || ^12",
+    "@nestjs/terminus": "^12.2.1",
+    "@opentelemetry/api": "^1.9.0",
     "@temporalio/activity": "1.28.0",
     "@temporalio/client": "1.28.0",
     "@temporalio/common": "1.28.0",
+    "@temporalio/interceptors-opentelemetry": "1.28.0",
     "@temporalio/testing": "1.28.0",
     "@temporalio/worker": "1.28.0",
     "@temporalio/workflow": "1.28.0",
+    "prom-client": "^15.1.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "@nestjs/terminus": "^12.2.1",
-    "@opentelemetry/api": "^1.9.0",
-    "@temporalio/interceptors-opentelemetry": "1.28.0",
-    "prom-client": "^15.1.3"
+    "@babel/parser": "^7.29.0"
   },
   "peerDependenciesMeta": {
     "@temporalio/common": {
@@ -120,9 +125,14 @@
     },
     "prom-client": {
       "optional": true
+    },
+    "@babel/parser": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@angular-devkit/schematics": "21.2.34",
+    "@babel/parser": "7.29.21",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-angular": "21.3.0",
     "@nestjs/common": "12.7.4",
@@ -161,5 +171,8 @@
     "type": "git",
     "url": "git+https://github.com/ali-master/nestjs-temporal.git"
   },
-  "homepage": "https://github.com/ali-master/nestjs-temporal#readme"
+  "homepage": "https://github.com/ali-master/nestjs-temporal#readme",
+  "bin": {
+    "nest-temporal": "dist/tooling/cli.js"
+  }
 }
