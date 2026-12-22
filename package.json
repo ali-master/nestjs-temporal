@@ -49,6 +49,10 @@
     "./nexus": {
       "types": "./dist/worker/nexus.d.ts",
       "default": "./dist/worker/nexus.js"
+    },
+    "./transports": {
+      "types": "./dist/transports/index.d.ts",
+      "default": "./dist/transports/index.js"
     }
   },
   "files": [
@@ -105,9 +109,6 @@
     "nexus-rpc": "0.0.3"
   },
   "peerDependenciesMeta": {
-    "@temporalio/common": {
-      "optional": true
-    },
     "@temporalio/worker": {
       "optional": true
     },
