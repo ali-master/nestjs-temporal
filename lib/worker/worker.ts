@@ -46,6 +46,25 @@ export class TemporalWorker extends EventEmitter<{
     super();
   }
 
+  /** Observers must never interrupt startup, error reporting or connection cleanup. */
+  private notify(
+    event: 'starting' | 'started' | 'stopping' | 'stopped' | 'failed',
+    ...args: [] | [unknown]
+  ) {
+    const report = () =>
+      Logger.error(
+        'Worker ' + this.name + ' listener failed on ' + event,
+        'Temporal',
+      );
+    for (const listener of this.rawListeners(event)) {
+      try {
+        Promise.resolve(Reflect.apply(listener, this, args)).catch(report);
+      } catch {
+        report();
+      }
+    }
+  }
+
   /** Live SDK instance for diagnostics. */
   get worker() {
     return this.sdk;
@@ -76,16 +95,16 @@ export class TemporalWorker extends EventEmitter<{
       return Promise.reject(new Error('Temporal worker already stopped'));
     return (this.pending ??= this.open()
       .then(() => {
-        this.emit('started');
+        this.notify('started');
       })
       .catch((e) => {
-        if (!this.failure) this.emit('failed', e);
+        if (!this.failure) this.notify('failed', e);
         throw e;
       }));
   }
 
   private async open() {
-    this.emit('starting');
+    this.notify('starting');
     const {
       name: _name,
       connectionName: _connectionName,
@@ -136,7 +155,7 @@ export class TemporalWorker extends EventEmitter<{
     });
     this.running = this.sdk.run().catch((error: unknown) => {
       this.failure = error ?? new Error('Temporal worker failed');
-      this.emit('failed', this.failure);
+      this.notify('failed', this.failure);
       Logger.error(
         'Worker ' +
           this.name +
@@ -155,7 +174,7 @@ export class TemporalWorker extends EventEmitter<{
   }
 
   private async drain() {
-    this.emit('stopping');
+    this.notify('stopping');
     await this.pending?.catch(() => undefined);
     try {
       if (this.sdk?.getState() === 'RUNNING') this.sdk.shutdown();
@@ -163,7 +182,7 @@ export class TemporalWorker extends EventEmitter<{
       if (this.failure) throw this.failure;
     } finally {
       if (this.owned) await this.native?.close();
-      this.emit('stopped');
+      this.notify('stopped');
     }
   }
 }
