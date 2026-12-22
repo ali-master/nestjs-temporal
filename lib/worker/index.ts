@@ -93,3 +93,4 @@ export class TemporalModule extends ClientModule {
   }
 }
 export { NonRetryable, TemporalSchemaPipe } from './pipeline';
+export * from './pools';
