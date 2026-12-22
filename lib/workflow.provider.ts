@@ -39,14 +39,7 @@ export abstract class TemporalWorkflow<T extends Workflow> {
   ) {}
   private options(input: unknown[]): WorkflowStartOptions<T> {
     const first = input[0];
-    if (
-      !this.feature ||
-      (input.length === 1 &&
-        first &&
-        typeof first === 'object' &&
-        'taskQueue' in first &&
-        'workflowId' in first)
-    ) {
+    if (!this.feature) {
       const opts = first as WorkflowStartOptions<T>;
       if (!opts?.taskQueue || !opts.workflowId)
         throw new Error('Provide workflow options or configure forFeature');

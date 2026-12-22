@@ -13,7 +13,9 @@ import { nonempty, endpoint, providers, validateAuth } from './utils/options';
 /** One global configuration per connection name in this Nest application. */
 @Module({})
 export class TemporalModule {
-  static forFeature(features: WorkflowFeature<import('@temporalio/client').Workflow>[]): DynamicModule {
+  static forFeature<
+    T extends readonly import('@temporalio/client').Workflow[],
+  >(features: { [K in keyof T]: WorkflowFeature<T[K]> }): DynamicModule {
     const tokens = new Set();
     const bindings = features.map((f) => {
       if (tokens.has(f.workflow)) throw new Error('Duplicate workflow token');
