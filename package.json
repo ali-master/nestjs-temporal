@@ -45,6 +45,10 @@
     "./tooling": {
       "types": "./dist/tooling/index.d.ts",
       "default": "./dist/tooling/index.js"
+    },
+    "./nexus": {
+      "types": "./dist/worker/nexus.d.ts",
+      "default": "./dist/worker/nexus.js"
     }
   },
   "files": [
@@ -97,7 +101,8 @@
     "prom-client": "^15.1.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "@babel/parser": "^7.29.0"
+    "@babel/parser": "^7.29.0",
+    "nexus-rpc": "0.0.3"
   },
   "peerDependenciesMeta": {
     "@temporalio/common": {
@@ -128,6 +133,9 @@
       "optional": true
     },
     "@babel/parser": {
+      "optional": true
+    },
+    "nexus-rpc": {
       "optional": true
     }
   },
