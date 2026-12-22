@@ -1,5 +1,5 @@
 name: Verification
-on: [push, pull_request]
+on: [ push, pull_request ]
 permissions:
   contents: read
 
@@ -23,8 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24, 26]
-        nest: [11, 12]
+        node: [ 22, 24, 26 ]
+        nest: [ 11, 12 ]
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -55,6 +55,7 @@ jobs:
       - run: npm run full:up && npm run lite:up
       - run: npm run smoke:full && npm run smoke:lite
       - run: npm run test:full && npm run test:lite
+      - run: npm run test:features && npm run test:features -- localhost:7233
       - run: npm run test:operator && npm run test:operator -- localhost:7234
       - run: npm run test:pack
       - if: always()
